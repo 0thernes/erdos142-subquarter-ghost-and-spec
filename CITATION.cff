@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this formalization or preprint, please cite it as below."
+type: software
+title: "Constructive Rankin k=17 Bounds, the [3, 16] Sub-Quarter Adjacent-Length Ghost, Exact Erdos #160 Transfer, and a Two-Tier Anti-Cheat Specification for Erdos #142"
+version: "1.0.0"
+date-released: "2026-12-15"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+license: "Apache-2.0"
+repository-code: "https://github.com/0thernes/erdos142-subquarter-ghost-and-spec"
+keywords:
+  - "Erdos Problem 142"
+  - "Lean 4"
+  - "formal verification"
+  - "additive combinatorics"

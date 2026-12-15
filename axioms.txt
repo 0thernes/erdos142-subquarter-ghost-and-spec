@@ -1,0 +1,16 @@
+'SubquarterGhost.Erdos160.colorClass_3apFree_on_twoThirds' depends on axioms: [propext, Quot.sound]
+'SubquarterGhost.Erdos160.erdos160_pigeonhole_transfer' depends on axioms: [propext, Quot.sound]
+'SubquarterGhost.Erdos160.erdos160_exact_factor_lower_bound' depends on axioms: [propext, Quot.sound]
+'SubquarterGhost.Erdos160.exponent_hierarchy_exact' does not depend on any axioms
+'SubquarterGhost.Erdos160.subquarter_scale_dominates_2_11' depends on axioms: [propext, Quot.sound]
+'SubquarterGhost.Rankin17.rankin_pigeonhole_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.Rankin17.rankin_k17_constructive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.Rankin17.r17_rankin_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.Rankin17.not_large_subquarter_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.Rankin17.subquarter_ghost_collapse_3_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.AntiCheat142.k0_vacuous_no_free_set' depends on axioms: [propext, Quot.sound]
+'SubquarterGhost.AntiCheat142.k1_exact_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.AntiCheat142.k2_exact_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubquarterGhost.AntiCheat142.unconstrained_asymptotic_trivially_satisfied' depends on axioms: [propext, Quot.sound]
+'SubquarterGhost.AntiCheat142.canonical_erdos142_families_are_tierA' does not depend on any axioms
+'SubquarterGhost.AntiCheat142.mazzanti_bruteforce_fails_tierB' depends on axioms: [propext, Quot.sound]

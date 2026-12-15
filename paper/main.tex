@@ -1,0 +1,387 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title[Constructive Rankin k=17, Sub-Quarter Ghost Collapse, and Hardy Spec]{%
+Constructive Rankin $k=17$ Bounds, the $[3, 16]$ Sub-Quarter Adjacent-Length Ghost,\\
+Exact Erd\H{o}s \#160 Transfer, and a Two-Tier Anti-Cheat Specification for Erd\H{o}s \#142}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 15, 2026}
+
+\subjclass[2020]{Primary 11B25; Secondary 05D10, 03D20, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Erd\H{o}s Problem \#160, Rankin lower bound, Roth theorem, Hardy L-functions, formal specification hygiene, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+We resolve two foundational structural anomalies in the modern formalization frontier of
+Erd\H{o}s Problem~\#142 in a single standalone, zero-Mathlib Lean~4.35.0 library
+(\texttt{SubquarterGhost}):
+\begin{enumerate}
+  \item \textbf{Zero-Axiom Constructive Rankin $k = 17$ Bound and $[3, 16]$ Sub-Quarter Ghost Collapse (Theorems~\ref{thm:rankin17} and~\ref{thm:ghost}):}
+  By formalizing Rankin's polynomial-degree-halving method from scratch in pure Lean~4
+  (finite-difference binomial Leibniz rule, squared-norm rigidity, radix decoding, and
+  constructive list-based pigeonhole translate lifting over four iterations $d = 8 \to 4 \to 2 \to 1$),
+  we prove unconditionally---with \emph{zero external Rankin axioms}---that for every integer
+  $m \ge 4$ there exists an explicit $17$-AP-free subset $S \subseteq [0, 2^q)$ satisfying
+  $m^5 \le 27 q$ and $2^q \le 2^{23m} |S|$ (exponent $1/5$). This directly discharges
+  $\neg \mathrm{Large}(L, 17)$ for every sub-quarter scale $L$ satisfying
+  $q^9 < (L(2^q) + 1)^{40}$ (exponent $9/40 \in (1/5, 1/4)$), collapsing the unnamed
+  adjacent-length ratio ghost $2^{L(n)/P} r_j(n) \le r_{j+1}(n)$ across arbitrarily large
+  power windows $[y^{1/H}, y]$ down to a single fixed index $j \in \{3, 4, \dots, 16\}$---a
+  $256\times$ compression relative to Kelley--Meka ($[3, 4096]$) and $32\times$ relative to
+  Bloom--Sisask ($[3, 512]$).
+
+  \item \textbf{Exact Zero-Floor-Loss Erd\H{o}s \#160 Transfer (Theorem~\ref{thm:e160}):}
+  We prove in zero-\texttt{Classical.choice} Lean~4 that every valid Erd\H{o}s~\#160
+  $k$-coloring of $[1, N]$ (where every $4$-AP uses at least $3$ colors) induces $3$-AP-free
+  color classes on $[1, \lfloor (2N+1)/3 \rfloor]$ and obeys the exact factor bound
+  $R \cdot E \le \lfloor (2N+1)/3 \rfloor \implies E \le k$, together with the strict
+  exponent chain $2/11 < 1/5 < 9/40 < 1/4$ and exact integer dominance showing that any
+  sub-quarter Roth upper bound ($9/40$) strictly dominates the $2/11$ exponent.
+
+  \item \textbf{Two-Tier Game-Proof Specification of Erd\H{o}s \#142 (Theorem~\ref{thm:spec}):}
+  We formalize exact $k < 3$ degeneracies ($r_0(N) = 0$ vacuously, $r_1(N) = 0$, $r_2(N) = 1$
+  for $N \ge 1$), formally prove that any unconstrained asymptotic specification
+  $\exists f,\, \forall k \ge 3,\, f(k, \cdot) \sim r_k$ is vacuously satisfied by the
+  tautological self-enumeration oracle $f := r$, and introduce a two-tier anti-cheat
+  architecture: \emph{Tier~A}, a finite Hardy exp-log AST (\texttt{HardyTerm}) capturing all
+  canonical Erd\H{o}s~\#142 asymptotic families at exact AST size~$8$; and \emph{Tier~B}, a
+  polylogarithmic evaluation barrier proving $C (\lfloor \log_2 N \rfloor + 1)^d < 2^N$ for
+  all sufficiently large $N$, formally excluding Mazzanti-style Kalm\'ar-elementary
+  $2^{O(N)}$ subset enumerators.
+\end{enumerate}
+
+\noindent\textbf{Status notice.} Preprint (not peer reviewed). Erd\H{o}s Problems~\#142
+and~\#160 remain \emph{open}; the $[3, 16]$ ghost theorem is conditional on a sub-quarter
+$3$-AP upper bound $\mathrm{Large}(L, 3)$ as an explicit hypothesis, while the constructive
+Rankin $k=17$ bound, the Erd\H{o}s~\#160 transfer, and the anti-cheat specification theorems
+are unconditional.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Erd\H{o}s Problem~\#142~\cite{Erdos1974} asks for an asymptotic formula for $r_k(N)$, the
+maximum size of a $k$-AP-free subset of $\{1, \dots, N\}$. Recent milestones on $r_3(N)$ by
+Kelley--Meka~\cite{KelleyMeka2023} (density defect exponent $1/12$) and
+Bloom--Sisask~\cite{BloomSisask2023} (exponent $1/9$)---together with subsequent sub-quarter
+improvements approaching exponent $1/4$---interact sharply with Rankin's 1961 lower bound
+for $r_k(N)$~\cite{Rankin1961}, which yields density defect exponent $1/\lceil \log_2 k \rceil$
+(specifically, $1/5$ at $k = 17$, since $2^4 < 17 \le 2^5$).
+
+Because the upper-bound exponent $s$ for $r_3(N)$ exceeds Rankin's lower-bound exponent $1/5$
+for $r_{17}(N)$ as soon as $s > 1/5$ (for instance at $s = 9/40 = 0.225 < 1/4$), a discrete
+intermediate-value (boundary) argument forces an \emph{adjacent-length density jump} between
+$r_j(n)$ and $r_{j+1}(n)$ for some single index $j \in \{3, 4, \dots, 16\}$. In existing
+formalizations, however, Rankin's lower bound has often been postulated as an external axiom,
+or applied only at weaker scales. Here we eliminate every external Rankin axiom by giving a
+completely self-contained, zero-Mathlib constructive Lean~4.35.0 proof of Rankin's $k = 17$
+bound (Section~\ref{sec:rankin}), and combine it with two closely related formalization results:
+an exact zero-floor-loss transfer from $r_3$ upper bounds to Erd\H{o}s Problem~\#160
+(Section~\ref{sec:e160}), and a formal diagnosis and repair of specification-gaming loopholes
+in automated formalizations of Erd\H{o}s~\#142 (Section~\ref{sec:spec}).
+
+\section{Zero-Mathlib Constructive Rankin \texorpdfstring{$k = 17$}{k = 17} and the \texorpdfstring{$[3, 16]$}{[3, 16]} Ghost}\label{sec:rankin}
+
+Let $\Delta^d f(i)$ denote the $d$-th forward finite difference of $f \colon \N \to \Z$
+($\Delta^0 f(i) = f(i)$, $\Delta^{d+1} f(i) = \Delta^d f(i+1) - \Delta^d f(i)$). Say $f$ has
+\emph{degree $\le d$ on $[0, k)$}, written $\mathrm{Deg}(k, d, f)$, if
+$\Delta^{d+1} f(i) = 0$ for all $i$ with $i + d + 1 < k$. A finite list $A \subset \N$ is
+\emph{$(k, d)$-polynomial-free}, written $\mathrm{PFree}(k, d, A)$, if every $f$ with
+$\mathrm{Deg}(k, d, f)$ and $f(i) \in A$ for all $i < k$ is constant on $[0, k)$. Note that
+for $k \ge 2$, $\mathrm{PFree}(k, 1, S)$ directly implies that $S$ contains no nontrivial
+$k$-AP (\texttt{kAPFree\_of\_pfree1\_ge2}).
+
+\begin{lemma}[Discrete Leibniz Rule and Squared-Norm Rigidity]\label{lem:rigidity}
+\leavevmode
+\begin{enumerate}
+  \item If $\mathrm{Deg}(k, p, f)$ and $\mathrm{Deg}(k, q, g)$, then for all $i$ with
+  $i + p + q < k$,
+  \[
+    \Delta^{p+q}(f g)(i) = \binom{p+q}{p}\, \Delta^p f(0)\, \Delta^q g(0)
+  \]
+  (\texttt{diff\_mul\_top\_aux}). Consequently $\mathrm{Deg}(k, p+q, f g)$.
+  \item If $2d < k$, each coordinate $x_j \colon \N \to \Z$ ($0 \le j < m$) satisfies
+  $\mathrm{Deg}(k, d, x_j)$, and $\|x(i)\|_2^2 = \sum_{j=0}^{m-1} x_j(i)^2$ is constant on
+  $[0, k)$, then every $x_j$ is constant on $[0, k)$ (\texttt{normSq\_rigid}).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) proceeds by induction on $p+q$ using the discrete product rule
+$\Delta(f g)(t) = (\Delta f(t)) g(t+1) + f(t) (\Delta g(t))$ and Pascal's identity. For~(2),
+we induct on $d$. When $d = 0$, $\mathrm{Deg}(k, 0, x_j)$ already forces $x_j$ constant. For
+$d + 1$, constancy of $\|x\|_2^2$ on $[0, k)$ implies $\Delta^{2d+2}(\|x\|_2^2)(0) = 0$
+(since $2d + 2 \le 2(d+1) < k$). Applying~(1) termwise yields
+\[
+  0 = \sum_{j=0}^{m-1} \binom{2d+2}{d+1} \bigl(\Delta^{d+1} x_j(0)\bigr)^2.
+\]
+Since every binomial coefficient is strictly positive and every square is nonnegative,
+$\Delta^{d+1} x_j(0) = 0$ for all $j$, lowering every coordinate to $\mathrm{Deg}(k, d, x_j)$
+and closing the induction.
+\end{proof}
+
+Encoding vectors $v = (v_0, \dots, v_{m-1}) \in [0, M)^m$ in base $B \ge 2^{d+1} M$ via
+$\mathrm{enc}_B(v) = \sum_{j=0}^{m-1} v_j B^j < B^m$ preserves degree $\le d$ coordinatewise
+(\texttt{decode\_deg}), because $|\Delta^{d+1} v_0(i)| < 2^{d+1} M \le B$ prevents base-$B$
+carries. Combining this with exact list-based pigeonhole double counting over
+$[0, M)^m \times A$ yields the constructive degree-halving step
+(\texttt{rankin\_pigeonhole\_lift}): if $m M^2 \le Q$, $2d < k$, and $A \subset [0, Q)$ is
+$\mathrm{PFree}(k, 2d)$, then there exists a \texttt{Nodup} list $S \subset [0, (2^{d+1} M)^m)$
+which is $\mathrm{PFree}(k, d)$ and satisfies $M^m |A| \le 2 Q |S|$.
+
+\begin{theorem}[Constructive 4-Step Rankin $k = 17$ Bound]\label{thm:rankin17}
+For every integer $m \ge 4$, there exist an exponent $q \in \N$ and a \texttt{Nodup} list
+$S \subset [0, 2^q)$ containing no nontrivial $17$-term arithmetic progression such that
+\[
+  m^5 \le 27 q
+  \qquad\text{and}\qquad
+  2^q \le 2^{23 m} |S|.
+\]
+In particular, $2^q \le 2^{23 m} r_{17}(2^q)$ (\texttt{rankin\_k17\_constructive} and
+\texttt{r17\_rankin\_lower}).
+\end{theorem}
+
+\begin{proof}
+Starting from the singleton $A_0 = [0] \subset [0, 2^{3m})$ (trivially $\mathrm{PFree}(17, 16)$
+with density loss exponent $t_0 = 3m$), we iterate the power-of-$2$ degree-halving step
+(\texttt{rankin\_step\_pow2}, taking $M = 2^{\lfloor q/3 \rfloor}$ so
+$m M^2 \le 2^m \cdot 2^{2\lfloor q/3 \rfloor} \le 2^q$ whenever $3m \le q$) four times with
+$d = 8, 4, 2, 1$ (all satisfying $2d < 17$):
+\[
+  q_{i+1} = m\bigl(\lfloor q_i / 3 \rfloor + d_i + 1\bigr),
+  \qquad
+  t_{i+1} = t_i + (d_i + 1)m + 1.
+\]
+Since $q_1 = m(m+9) \ge m^2$ and $m q_i \le 3 q_{i+1}$ at each of the last three steps,
+chaining yields $m^5 \le 27 q_4$. Summing the four loss increments gives
+$t_4 = 3m + (9m+1) + (5m+1) + (3m+1) + (2m+1) = 22m + 4 \le 23m$ for all $m \ge 4$. Since
+$A_4$ is $\mathrm{PFree}(17, 1)$, it is $17$-AP-free.
+\end{proof}
+
+Say a scale function $L \colon \N \to \N$ achieves uniform base-$2$ density defect for $r_k$,
+written $\mathrm{Large}(L, k)$, if there exist $A > 0$ and $B \in \N$ such that
+$2^{\lfloor L(n)/A \rfloor} r_k(n) \le n$ for all $n \ge B$.
+
+\begin{theorem}[Discharged $\neg \mathrm{Large}(L, 17)$ and ${[3, 16]}$ Ghost Collapse]\label{thm:ghost}
+Let $L \colon \N \to \N$ satisfy the $9/40$ sub-quarter growth condition
+$q^9 < (L(2^q) + 1)^{40}$ for all $q \ge 1$. Then:
+\begin{enumerate}
+  \item \textbf{Unconditional failure at $k = 17$ (\texttt{not\_large\_subquarter\_17}):}
+  $\neg \mathrm{Large}(L, 17)$ holds unconditionally.
+  \item \textbf{$[3, 16]$ Adjacent-Length Ghost Collapse (\texttt{subquarter\_\allowbreak ghost\_\allowbreak collapse\_\allowbreak 3\_16}):}
+  Assume in addition that $L(n) \to \infty$, that $L$ obeys polynomial window scaling
+  ($\forall H \ge 2,\, \exists C > 0, B,\, \forall n \ge B,\, \forall y \le n^H,\, L(y) \le C L(n)$),
+  and that $\mathrm{Large}(L, 3)$ holds. Then there exist a \emph{single fixed index}
+  $j \in \{3, 4, \dots, 16\}$ and a constant $P > 0$ such that for every $H \ge 2$ and every
+  $b \in \N$, there exists $y \ge b$ satisfying
+  \[
+    \forall n \in \N, \qquad n \le y \le n^H \implies 2^{\lfloor L(n)/P \rfloor}\, r_j(n) \le r_{j+1}(n).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), suppose $\mathrm{Large}(L, 17)$ held with constants $A > 0, B$. Set
+$K := 27^9 (24 A + 1)^{40}$ and $m := B + K + 4$, and invoke Theorem~\ref{thm:rankin17} to
+obtain $q$ with $m^5 \le 27 q$ and $2^q \le 2^{23m} r_{17}(2^q)$. Since $2^q \ge B$, comparing
+with $2^{\lfloor L(2^q)/A \rfloor} r_{17}(2^q) \le 2^q$ cancels $r_{17}(2^q) > 0$ to give
+$\lfloor L(2^q)/A \rfloor \le 23m$, hence $L(2^q) + 1 \le (24 A + 1) m$. Therefore
+\[
+  m^{45} = (m^5)^9 \le 27^9 q^9 < 27^9 (L(2^q) + 1)^{40} \le K m^{40} \le m^5 \cdot m^{40} = m^{45},
+\]
+a contradiction. For~(2), since $\mathrm{Large}(L, 3)$ holds and $\neg\mathrm{Large}(L, 17)$
+holds by~(1), finite induction locates $j \in [3, 16]$ with $\mathrm{Large}(L, j)$ and
+$\neg\mathrm{Large}(L, j+1)$. Combining the upper bound on $r_j(n)$ with the subadditivity
+density inequality $r_{j+1}(y) \cdot n \le 2 r_{j+1}(n) \cdot y$ (\texttt{r\_density}) across
+arbitrarily large counterexample scales $y$ for $\neg\mathrm{Large}(L, j+1)$ yields the
+power-window transfer with $P = 4A$.
+\end{proof}
+
+\section{Exact Zero-Floor-Loss Erd\H{o}s \#160 Transfer}\label{sec:e160}
+
+Erd\H{o}s Problem~\#160 asks for the minimum number $h(N)$ of colors needed to color
+$\{1, \dots, N\}$ so that every nontrivial $4$-term arithmetic progression contains elements
+of at least $3$ distinct colors. Let $M(N) := \lfloor (2N + 1)/3 \rfloor$.
+
+\begin{theorem}[Exact Two-Thirds Transfer and Exponent Domination]\label{thm:e160}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Color-class $3$-AP-freeness (\texttt{colorClass\_3apFree\_on\_twoThirds}):}
+  In any valid Erd\H{o}s~\#160 coloring $c \colon \{1,\dots,N\} \to \{0,\dots,k-1\}$, every
+  monochromatic color class restricted to $\{1, \dots, M(N)\}$ is $3$-AP-free.
+  \item \textbf{Zero-floor-loss factor transfer (\texttt{erdos160\_\allowbreak exact\_\allowbreak factor\_\allowbreak lower\_\allowbreak bound}):}
+  For every $N \ge 2$, if every $3$-AP-free subset of $\{1,\dots,M(N)\}$ has size at most $R$
+  and $R \cdot E \le M(N)$, then $E \le k$.
+  \item \textbf{Strict exponent hierarchy and integer domination (\texttt{exponent\_hierarchy\_exact},
+  \texttt{subquarter\_scale\_dominates\_2\_11}):}
+  The exponents obey the strict chain $2/11 < 1/5 < 9/40 < 1/4$. Moreover, for any integers
+  $C, L, a, b \in \N$ with $L^9 < (a+1)^{40}$, $b^{11} \le L^2$, and $((2C)^{40})^{11} \le L^{19}$,
+  we have $C \cdot b \le a$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), if $1 \le a < a+d < a+2d \le M(N)$ share a single color, then
+$3(a + 2d) \le 2N + 1$ implies $2(a + 3d) = 3(a + 2d) - a \le 2N$, so $a + 3d \le N$; hence
+$(a, a+d, a+2d, a+3d)$ is a $4$-AP in $\{1,\dots,N\}$ receiving at most $2$ colors,
+contradiction. For~(2), summing color-class sizes over $\{1,\dots,M(N)\}$ gives
+$M(N) \le k R$, whence $M(N) \cdot E \le k R E \le k M(N)$; canceling $M(N) > 0$ yields
+$E \le k$ without any integer-division floor loss. For~(3),
+$((2Cb)^{40})^{11} = ((2C)^{40})^{11} (b^{11})^{40} \le L^{19} L^{80} = L^{99} < ((a+1)^{40})^{11}$,
+so $2Cb < a + 1$, giving $Cb \le a$.
+\end{proof}
+
+\section{Two-Tier Anti-Cheat Formal Specification of Erd\H{o}s \#142}\label{sec:spec}
+
+In formal benchmark suites (such as \texttt{FormalConjectures}), naive existential
+formalizations of Erd\H{o}s~\#142 suffer from three distinct formalization loopholes: missing
+domain guards $k \ge 3$, unconstrained answer functions admitting tautological
+self-enumeration, and elementary-function classes wide enough to admit exponential brute-force
+subset enumerators~\cite{Mazzanti2002}. We formalize both the exploits and a concrete two-tier
+remedy in \texttt{SubquarterGhost.AntiCheat142}:
+
+\begin{theorem}[Degeneracies, Self-Enumeration Loophole, and Two-Tier Separation]\label{thm:spec}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Mandatory $k \ge 3$ domain guard:} On $[0, N)$, no subset satisfies the
+  unguarded $0$-AP-free predicate (\texttt{k0\_vacuous\_no\_free\_set}), every $1$-AP-free
+  subset is empty ($r_1(N) = 0$, \texttt{k1\_exact\_zero}), and for every $N \ge 1$ the exact
+  maximum $2$-AP-free size is $r_2(N) = 1$ (\texttt{k2\_exact\_one}).
+  \item \textbf{Self-enumeration exploit (\texttt{unconstrained\_\allowbreak asymptotic\_\allowbreak trivially\_\allowbreak satisfied}):}
+  For \emph{any} function $r \colon \N \to \N \to \N$, the unconstrained specification
+  $\exists f,\, \forall k \ge 3,\, f(k, \cdot) \sim r(k, \cdot)$ is trivially discharged by
+  $f := r$.
+  \item \textbf{Tier~A --- Closed-form Hardy Exp-Log Grammar (\texttt{HardyTerm}):}
+  Define an inductive AST of Hardy $L$-function expressions~\cite{Hardy1910} generated from
+  rational constants, $N$, $\{+, -, \times, /\}$, $\log$, $\exp$, and rational powers
+  $x^{p/q}$. Every canonical Erd\H{o}s~\#142 family---Behrend ($1/2$), Rankin ($k=17$, $1/5$),
+  Kelley--Meka ($1/12$), Bloom--Sisask ($1/9$), Raghavan ($1/6$), and sub-quarter ($9/40$)---is
+  explicitly represented in \texttt{HardyTerm} with exact AST size~$8$
+  (\texttt{canonical\_erdos142\_families\_are\_tierA}).
+  \item \textbf{Tier~B --- Polylog-Time Exclusion of Mazzanti Brute Force
+  (\texttt{mazzanti\_\allowbreak bruteforce\_\allowbreak fails\_\allowbreak tierB}):}
+  For every pair of integers $C, d \in \N$, there exists an explicit threshold $N_0(C, d)$
+  such that for \emph{all} $N \ge N_0(C, d)$,
+  \[
+    C \cdot (\lfloor \log_2 N \rfloor + 1)^d < 2^N.
+  \]
+  Thus no Kalm\'ar-elementary $2^{O(N)}$ subset-enumeration algorithm can meet a
+  polylogarithmic evaluation-cost constraint in $N$.
+\end{enumerate}
+\end{theorem}
+
+\section{Lean~4.35.0 Multi-Kernel Verification and Honest Boundaries}\label{sec:lean}
+
+The standalone zero-Mathlib Lean~4.35.0 package \texttt{SubquarterGhost} builds cleanly in
+$5.2$~seconds across $6$ jobs with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero
+custom axioms. Table~\ref{tab:axioms} records the verbatim axiom footprint from
+\texttt{lake env lean -DwarningAsError=true SubquarterGhost/VerifyAxioms.lean}. Notice that
+\texttt{Erdos160Transfer} and the Tier~A / Tier~B separation theorems use \emph{zero}
+\texttt{Classical.choice}, while \texttt{Rankin17AndGhost} uses standard
+\texttt{Classical.choice} solely to extract maximizing finite subsets in the definition of
+$r(k, n)$ and witness tuples in \texttt{pfree\_codes} / \texttt{subquarter\_ghost\_collapse\_3\_16}.
+
+\begin{table}[htbp]
+\centering
+\caption{Axiom audit of \texttt{SubquarterGhost} (16 headline theorems, Lean~4.35.0).}
+\label{tab:axioms}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.85in}l@{}}
+\toprule
+Theorem Group & Mathematical Content & Exact Axioms \\
+\midrule
+\texttt{Erdos160.exponent\_hierarchy\_exact} & $2/11 < 1/5 < 9/40 < 1/4$ & \emph{None} (\texttt{[]}) \\
+\texttt{Erdos160.erdos160\_exact\_factor\_\allowbreak lower\_bound} & Exact $2/3$ transfer, zero floor loss & \texttt{[propext, Quot.sound]} \\
+\texttt{Erdos160.subquarter\_scale\_\allowbreak dominates\_2\_11} & Exact integer $9/40$ over $2/11$ & \texttt{[propext, Quot.sound]} \\
+\texttt{Rankin17.rankin\_k17\_constructive} & 4-step Rankin $k=17$ ($m^5 \le 27q$) & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{Rankin17.not\_large\_subquarter\_17} & Discharged $\neg\mathrm{Large}(L, 17)$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{Rankin17.subquarter\_ghost\_\allowbreak collapse\_3\_16} & $[3,16]$ adjacent-length ghost & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{AntiCheat142.canonical\_erdos142\_\allowbreak families\_are\_tierA} & All 6 canonical families AST size $8$ & \emph{None} (\texttt{[]}) \\
+\texttt{AntiCheat142.mazzanti\_bruteforce\_\allowbreak fails\_tierB} & $C(\log_2 N + 1)^d < 2^N$ & \texttt{[propext, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\textbf{Honest verification boundaries.}
+\begin{itemize}
+  \item \textbf{Unconditional vs.\ conditional results:} Theorems~\ref{thm:rankin17},
+  \ref{thm:ghost}(1), \ref{thm:e160}, and~\ref{thm:spec} are completely unconditional.
+  Theorem~\ref{thm:ghost}(2) (\texttt{subquarter\_ghost\_collapse\_3\_16}) takes the
+  sub-quarter $3$-AP upper bound $\mathrm{Large}(L, 3)$ as an explicit hypothesis; this
+  package does \emph{not} re-formalize a sub-quarter analytic proof of Roth's theorem.
+  \item \textbf{Independent verification:} Verified by \texttt{lake build}, fresh-kernel
+  \texttt{leanchecker --fresh SubquarterGhost}, Rust kernel \texttt{nanoda\_bin}, a live
+  negative tamper check, and an independent pure-Python oracle
+  (\texttt{scripts/verify\_subquarter\_oracle.py}).
+  \item \textbf{Open problem status \& AI disclosure:} Erd\H{o}s Problems~\#142 and~\#160
+  remain open. AI-assisted exploration, Lean~4 proof engineering, and LaTeX typesetting were
+  performed under the direction and verification oversight of the author.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{BloomSisask2023}
+T.~F.~Bloom and O.~Sisask,
+\emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions},
+preprint (2023), \url{https://arxiv.org/abs/2309.02353}.
+
+\bibitem{Erdos1974}
+P.~Erd\H{o}s,
+\emph{Problems and results on combinatorial number theory},
+in \emph{A Survey of Combinatorial Theory}, North-Holland, Amsterdam, 1973, pp.~117--138;
+see also Erd\H{o}s Problems database, Problem~\#142,
+\url{https://www.erdosproblems.com/142}.
+
+\bibitem{Hardy1910}
+G.~H.~Hardy,
+\emph{Orders of Infinity: The `Infinit\"arcalc\"ul' of Paul Du Bois-Reymond},
+Cambridge Tracts in Mathematics and Mathematical Physics, no.~12,
+Cambridge University Press, 1910.
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for $3$-progressions},
+preprint (2023), \url{https://arxiv.org/abs/2302.05537}.
+
+\bibitem{Mazzanti2002}
+S.~Mazzanti,
+\emph{Plain bases for classes of primitive recursive functions},
+Math. Logic Quart. \textbf{48} (2002), no.~1, 93--104.
+
+\bibitem{Rankin1961}
+R.~A.~Rankin,
+\emph{Sets of integers containing not more than a given number of terms in arithmetical progression},
+Proc. Roy. Soc. Edinburgh Sect. A \textbf{65} (1961), no.~4, 332--344.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "palomar-comparator-0.4",
+  "package": "SubquarterGhost",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "challenge": "lean/Challenge.lean",
+  "solution": "lean/Solution.lean",
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "forbid_sorry": true,
+  "forbid_native_decide": true,
+  "forbid_custom_axioms": true,
+  "targets": [
+    "PalomarChallenge.erdos160_exact_factor_lower_bound",
+    "PalomarChallenge.rankin_k17_constructive",
+    "PalomarChallenge.subquarter_ghost_collapse_3_16",
+    "PalomarChallenge.anticheat_spec_double_separation"
+  ]
+}

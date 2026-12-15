@@ -1,0 +1,10 @@
+name = "SubquarterGhost"
+version = "1.0.0"
+defaultTargets = ["SubquarterGhost"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "SubquarterGhost"
+roots = ["SubquarterGhost"]

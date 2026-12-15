@@ -1,5 +1,7 @@
 # Constructive Rankin k=17, [3,16] Ghost Collapse & Anti-Cheat Hardy Spec
 
+> **Canonical Repository Notice (2026-12-15):** For the Zenodo-archived and Software Heritage–preserved canonical release of this work — including the Palomar v0.4 layout, frozen DOI [`10.5281/zenodo.25225171`](https://doi.org/10.5281/zenodo.25225171) (Concept `10.5281/zenodo.25225170`), and SWHID `swh:1:snp:d7a8963943c3c94366248cc56060b0724c714394` — please cite and use the canonical repository: **[https://github.com/0thernes/erdos142-subquarter-ghost-erdos160](https://github.com/0thernes/erdos142-subquarter-ghost-erdos160)**. This earlier mirror (`erdos142-subquarter-ghost-and-spec`) is preserved intact for commit history and permalink continuity only.
+
 **Author:** Alexander Stephen Donahue (`0_0@0thernes.art`) — Independent Researcher, Spokane, Washington, USA  
 **ORCID:** [0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648) · **Repository:** [https://github.com/0thernes/erdos142-subquarter-ghost-and-spec](https://github.com/0thernes/erdos142-subquarter-ghost-and-spec)  
 **Status:** Preprint (not peer reviewed). Erdős Problem #142 remains **OPEN**.  
